@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor Academy — MarketPulse</title><meta name="description" content="Free investing lessons, a monthly investment growth calculator and position-size planner from the MarketPulse Investor Academy.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section class="pagehead"><div class="wrap"><h1>Investor Academy</h1><p>Eight short lessons that take you from your first BO account to reading candlesticks and sizing positions like a professional. Progress is saved to your account.</p></div></section>
+<section class="section" style="padding-top:34px"><div class="wrap">
+<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><h2 style="font-size:25px">Your progress</h2><b id="progText"></b></div>
+<div class="bar" style="margin-top:12px"><i id="progBar"></i></div>
+<p class="muted" id="progNote" style="margin-bottom:0"></p></div>
+<div class="grid2" id="lessons" style="margin-top:26px"></div>
+
+<h2 style="margin-top:48px">Monthly investment calculator</h2>
+<p class="muted">Small monthly amounts compound surprisingly. Slide and see — this is the maths behind every long-term investor's calm.</p>
+<div class="grid2" style="align-items:start;margin-top:18px">
+<div class="card">
+<div class="field"><label>Monthly investment <output id="sipOut"></output></label>
+<input type="range" id="sipRange" min="1000" max="100000" step="1000" value="10000"></div>
+<div class="field" style="margin-top:16px"><label>Expected yearly return <output id="retOut"></output></label>
+<input type="range" id="retRange" min="4" max="20" step="0.5" value="11"></div>
+<div class="field" style="margin-top:16px"><label>Years <output id="yrOut"></output></label>
+<input type="range" id="yrRange" min="1" max="35" step="1" value="15"></div>
+<div class="specs" style="grid-template-columns:1fr 1fr;margin-top:20px">
+<div>You invest<b id="sipIn">—</b></div><div>Growth adds<b id="sipGain">—</b></div>
+<div style="grid-column:1/-1">Estimated value<b id="sipTotal" style="font-size:26px;color:var(--up)">—</b></div></div>
+<p class="muted" style="font-size:13px">Illustration only — market returns vary and are never guaranteed.</p></div>
+<div class="card"><canvas class="chart" id="sipChart" width="560" height="340" aria-label="Investment growth chart"></canvas>
+<p class="muted" style="font-size:13.5px">Amber is money you put in; green is compounding growth on top.</p></div></div>
+
+<h2 style="margin-top:48px">Position-size planner</h2>
+<p class="muted">Professionals decide the loss first. Enter your capital and risk per trade to get a safe share count.</p>
+<div class="card" style="margin-top:18px"><div class="toolbar" style="margin:0">
+<div class="field"><label>Portfolio capital (৳)</label><input type="number" id="cap" value="1000000" min="1000" step="10000"></div>
+<div class="field"><label>Risk per trade (%)</label><input type="number" id="risk" value="1" min="0.1" max="10" step="0.1"></div>
+<div class="field"><label>Company</label><select id="posSym"></select></div>
+<div class="field"><label>Stop-loss below entry (%)</label><input type="number" id="stop" value="7" min="1" max="30" step="0.5"></div>
+<button class="btn" id="posBtn">Calculate position</button></div>
+<p id="posOut" style="font-size:17px;margin-bottom:0"></p></div>
+</div></section>
+<div id="siteFooter"></div><script src="app.js"></script><script>
+const LESSONS=[
+['1. What a share really is','Beginner','6 min','A share is a slice of a real business. When NovaTech signs a bank contract, owners share the profit through price growth and dividends — and share the risk when news turns.','images/towers.jpg'],
+['2. Opening your first account','Beginner','5 min','BO accounts, bank links and the documents you need. On MarketPulse your practice account mirrors the real flow, so the paperwork holds no surprises later.','images/laptop-trading.jpg'],
+['3. Market vs limit orders','Beginner','7 min','A market order buys now at the best available price; a limit order waits for your price. In a fast market the difference can be several percent — practise both here.','images/trading-desk.jpg'],
+['4. Reading candlesticks','Intermediate','9 min','Each candle tells one period\u2019s story: open, high, low, close. Long green bodies with heavy volume signal conviction; tiny bodies after a rally signal hesitation.','images/chart-screen.jpg'],
+['5. P/E, EPS and dividend yield','Intermediate','8 min','Valuation ratios turn prices into comparisons. Learn why a ৳500 stock can be cheaper than a ৳50 one, and how yield exposes generous — or desperate — payers.','images/paper-chart.jpg'],
+['6. Building a watchlist that works','Intermediate','6 min','Eight to twelve companies you truly understand beat fifty you glance at. Star them, set alerts at your planned prices, and let the terminal watch while you work.','images/tablet-chart.jpg'],
+['7. Diversification without dilution','Advanced','8 min','Spread across sectors, not just tickers: banking, pharma, energy and FMCG rarely fall together. Your allocation donut shows concentration before it hurts.','images/laptop-charts.jpg'],
+['8. Position sizing & stop-losses','Advanced','10 min','Risk 1% of capital per idea and size shares from the stop distance. Use the planner below, then place the practice trade with the number it gives you.','images/research.jpg']];
+function doneSet(){const d=myData();return d?d.lessons:store.get('lessons_guest',[])}
+function renderLessons(){const done=doneSet();
+ $('#lessons').innerHTML=LESSONS.map((l,i)=>`<article class="card"><img class="top" src="${l[4]}" alt="${l[0]}">
+ <span class="badge">${l[1]}</span> <span class="muted" style="font-size:13px">⏱ ${l[2]}</span>
+ ${done.includes(i)?'<span class="badge upb">Completed ✓</span>':''}
+ <h3 style="margin:10px 0 6px">${l[0]}</h3><p class="muted">${l[3]}</p>
+ <button class="btn small ${done.includes(i)?'ghost':''}" data-lesson="${i}">${done.includes(i)?'Read again':'Start lesson'}</button></article>`).join('');
+ const pctDone=Math.round(done.length/LESSONS.length*100);
+ $('#progText').textContent=done.length+' of '+LESSONS.length+' lessons · '+pctDone+'%';
+ $('#progBar').style.width=pctDone+'%';
+ $('#progNote').textContent=done.length===LESSONS.length?'🎓 Academy complete — you think like an investor now. Keep practising in your portfolio.'
+  :session()?'Progress saves to your account automatically.':'Tip: log in and your progress follows your account.';
+ $$('[data-lesson]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lesson,l=LESSONS[i];
+  const bg=modal(`<img src="${l[4]}" alt="${l[0]}" style="width:100%;height:200px;object-fit:cover;border-radius:13px">
+  <p style="margin:14px 0 4px"><span class="badge">${l[1]}</span> <span class="muted">⏱ ${l[2]} read</span></p>
+  <h2 style="margin:6px 0">${l[0]}</h2><p>${l[3]}</p>
+  <p class="muted">Try it now: open the screener, find a company this lesson applies to, and add it to your watchlist with a price alert. Doing beats reading — that is why every MarketPulse lesson ends at the terminal.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="doneBtn">Mark lesson complete ✓</button>
+  <a class="btn ghost" href="markets.html">Open the screener</a></div>`);
+  bg.querySelector('#doneBtn').onclick=()=>{const d=myData();
+   if(d){if(!d.lessons.includes(i))d.lessons.push(i);saveData(d)}
+   else{const g=store.get('lessons_guest',[]);if(!g.includes(i))g.push(i);store.set('lessons_guest',g)}
+   bg.remove();renderLessons();toast('🎓 Lesson complete — progress saved.')}})}
+renderLessons();
+/* SIP calculator */
+function sip(){const m=+$('#sipRange').value,r=+$('#retRange').value/100/12,y=+$('#yrRange').value,n=y*12;
+ $('#sipOut').textContent=fmt0(m)+' / month';$('#retOut').textContent=$('#retRange').value+'% per year';$('#yrOut').textContent=y+' years';
+ const total=m*((Math.pow(1+r,n)-1)/r)*(1+r),invested=m*n;
+ $('#sipIn').textContent=fmt0(invested);$('#sipGain').textContent=fmt0(total-invested);$('#sipTotal').textContent=fmt0(total);
+ const cv=$('#sipChart'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height,pad=44;
+ ctx.clearRect(0,0,W,H);const dark=document.body.classList.contains('dark');
+ const pts=[];for(let k=0;k<=n;k+=Math.max(1,Math.floor(n/40))){const t=m*((Math.pow(1+r,k)-1)/r)*(1+r);pts.push([k,m*k,t])}
+ const X=k=>pad+(W-pad-14)*k/n,Y=v=>H-34-(H-70)*v/total;
+ ctx.strokeStyle=dark?'#1d3042':'#e3eaf0';ctx.fillStyle=dark?'#93a7ba':'#5b6b7c';ctx.font='12px sans-serif';
+ for(let i=0;i<=4;i++){const v=total*i/4,y=Y(v);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-14,y);ctx.stroke();ctx.fillText('৳'+Math.round(v/100000)+'L',4,y+4)}
+ const area=(idx,color)=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[idx])):ctx.moveTo(X(p[0]),Y(p[idx])));
+  ctx.lineTo(X(n),Y(0));ctx.lineTo(X(0),Y(0));ctx.closePath();ctx.fillStyle=color;ctx.fill()};
+ area(2,'rgba(5,150,105,.75)');area(1,'rgba(217,119,6,.9)');
+ ctx.fillStyle=dark?'#93a7ba':'#5b6b7c';ctx.fillText('Year 0',pad,H-12);ctx.fillText('Year '+y,W-70,H-12)}
+['sipRange','retRange','yrRange'].forEach(id=>$('#'+id).addEventListener('input',sip));
+document.addEventListener('themechange',sip);sip();
+/* position planner */
+$('#posSym').innerHTML=STOCKS.map(s=>`<option value="${s.sym}">${s.sym} — ${fmt(s.price)}</option>`).join('');
+$('#posBtn').onclick=()=>{const cap=+$('#cap').value,risk=+$('#risk').value,stop=+$('#stop').value,s=bySym($('#posSym').value);
+ if(!cap||!risk||!stop){$('#posOut').textContent='Fill in capital, risk and stop-loss first.';return}
+ const riskAmt=cap*risk/100,perShare=s.price*stop/100,shares=Math.floor(riskAmt/perShare),value=shares*s.price;
+ $('#posOut').innerHTML=shares<1?'Your risk budget of <b>'+fmt0(riskAmt)+'</b> is too small for even one share at a '+stop+'% stop — raise capital or widen the plan carefully.'
+ :`Risk budget <b>${fmt0(riskAmt)}</b> · stop distance <b>${fmt(perShare)}</b> per share → buy at most <b>${shares.toLocaleString('en-IN')} shares of ${s.sym}</b> (${fmt0(value)}, ${(value/cap*100).toFixed(1)}% of capital). Stop-loss price: <b>${fmt(s.price-perShare)}</b>. <a href="stock.html?s=${s.sym}">Open the order ticket →</a>`};
+</script></body></html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock Screener — MarketPulse</title><meta name="description" content="Screen 24 listed companies by sector, price move, P/E and dividend yield. Compare up to three stocks side by side on MarketPulse.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section class="pagehead"><div class="wrap"><h1>Stock screener</h1>
+<p>Filter 24 listed companies by sector, today's move, valuation and dividend yield. Star a watchlist, tick up to three to compare, and jump straight to the order ticket.</p></div></section>
+<section class="section" style="padding-top:34px"><div class="wrap">
+<div class="toolbar">
+<div class="field" style="flex:1;min-width:200px"><label>Search company or ticker</label><input id="q" type="search" placeholder="e.g. NovaTech or NVTC"></div>
+<div class="field"><label>Sector</label><select id="sector"><option value="">All sectors</option></select></div>
+<div class="field"><label>Today's move</label><select id="move"><option value="">All</option><option value="gain">Gainers only</option><option value="lose">Fallers only</option><option value="big">Moved 3%+</option></select></div>
+<div class="field"><label>Max P/E</label><select id="pe"><option value="99">Any P/E</option><option value="10">Under 10</option><option value="15">Under 15</option><option value="20">Under 20</option></select></div>
+<div class="field"><label>Min dividend yield</label><select id="div"><option value="0">Any yield</option><option value="2">2%+</option><option value="3">3%+</option><option value="4">4%+</option></select></div>
+<div class="field"><label>Sort by</label><select id="sort"><option value="mcap">Market cap</option><option value="change">Change %</option><option value="price">Price</option><option value="volume">Volume</option><option value="pe">P/E (low first)</option><option value="div">Dividend yield</option></select></div>
+<button class="btn ghost" id="resetBtn">Reset</button>
+<button class="btn" id="compareBtn">Compare selected (0)</button>
+</div>
+<p class="muted" id="count"></p>
+<div class="tblwrap"><table class="tbl" id="tbl"></table></div>
+<div id="compareBox" style="margin-top:26px"></div>
+<div class="grid3" style="margin-top:34px">
+<div class="card"><img class="top" src="images/research.jpg" alt="Printed price chart under a magnifying glass"><h3>Reading P/E</h3><p class="muted">Price-to-earnings shows how many taka investors pay for ৳1 of yearly profit. Lower can mean cheaper — or slower growth. Compare within a sector, never across all of them.</p><a href="learn.html">P/E lesson in the academy →</a></div>
+<div class="card"><img class="top" src="images/cash.jpg" alt="Hands counting banknotes"><h3>Dividend yield</h3><p class="muted">Yield is the yearly cash dividend divided by price. A steady 3–5% from a profitable company can beat a savings account — but check the payout history first.</p><a href="learn.html">Dividend lesson →</a></div>
+<div class="card"><img class="top" src="images/tablet-chart.jpg" alt="Market chart on a tablet"><h3>Volume tells the truth</h3><p class="muted">A price jump on thin volume can reverse by lunch. Heavy volume behind a move means institutions agree with it — that's the move worth your watchlist.</p><a href="news.html">See what's moving volume →</a></div>
+</div></div></section>
+<div id="siteFooter"></div><script src="app.js"></script><script>
+const sectors=[...new Set(STOCKS.map(s=>s.sector))].sort();
+$('#sector').innerHTML='<option value="">All sectors</option>'+sectors.map(s=>`<option>${s}</option>`).join('');
+const q0=new URLSearchParams(location.search);if(q0.get('sector'))$('#sector').value=q0.get('sector');
+let compare=new Set();
+function filtered(){let list=STOCKS.filter(s=>{
+ const q=$('#q').value.trim().toLowerCase();
+ if(q&&!(s.name.toLowerCase().includes(q)||s.sym.toLowerCase().includes(q)))return false;
+ if($('#sector').value&&s.sector!==$('#sector').value)return false;
+ const mv=$('#move').value;if(mv==='gain'&&s.change<0)return false;if(mv==='lose'&&s.change>=0)return false;if(mv==='big'&&Math.abs(s.change)<3)return false;
+ if(s.pe>+$('#pe').value)return false;if(s.div<+$('#div').value)return false;return true});
+ const k=$('#sort').value;list.sort((a,b)=>k==='pe'?a.pe-b.pe:b[k]-a[k]);return list}
+function render(){const list=filtered();
+ $('#count').textContent=list.length+' of 24 companies match your screen'+(list.length?'':' — try loosening a filter.');
+ $('#tbl').innerHTML=TBL_HEAD+'<tbody>'+(list.length?list.map(s=>stockRow(s,` <label style="font-size:13px;font-weight:650"><input type="checkbox" data-cmp="${s.sym}" ${compare.has(s.sym)?'checked':''}> Compare</label>`)).join('')
+ :'<tr><td colspan="8" class="center muted" style="padding:34px">No companies match. <button class="btn small ghost" onclick="resetFilters()">Reset filters</button></td></tr>')+'</tbody>';
+ $$('[data-cmp]').forEach(c=>c.onchange=()=>{if(c.checked&&compare.size>=3){c.checked=false;toast('Compare holds up to 3 companies — untick one first.');return}
+  c.checked?compare.add(c.dataset.cmp):compare.delete(c.dataset.cmp);$('#compareBtn').textContent='Compare selected ('+compare.size+')'})}
+function resetFilters(){$('#q').value='';$('#sector').value='';$('#move').value='';$('#pe').value='99';$('#div').value='0';$('#sort').value='mcap';render()}
+['q','sector','move','pe','div','sort'].forEach(id=>$('#'+id).addEventListener('input',render));
+$('#resetBtn').onclick=resetFilters;
+$('#compareBtn').onclick=()=>{if(compare.size<2){toast('Tick at least 2 companies to compare them side by side.');return}
+ const list=[...compare].map(bySym);const best={pe:Math.min(...list.map(s=>s.pe)),div:Math.max(...list.map(s=>s.div)),change:Math.max(...list.map(s=>s.change)),mcap:Math.max(...list.map(s=>s.mcap))};
+ const row=(label,fn,key)=>`<tr><td><b>${label}</b></td>${list.map(s=>`<td class="mono" style="${key&&s[key]===best[key]?'background:rgba(5,150,105,.13);font-weight:900':''}">${fn(s)}</td>`).join('')}</tr>`;
+ $('#compareBox').innerHTML=`<div class="card"><h2 style="font-size:26px">Side-by-side comparison</h2><p class="muted">Green cells mark the best value in each row.</p>
+ <div class="tblwrap" style="border:0;padding:0"><table class="tbl"><thead><tr><th></th>${list.map(s=>`<th style="text-align:right"><a class="sym" href="stock.html?s=${s.sym}">${s.sym}</a><span class="co">${s.name}</span></th>`).join('')}</tr></thead><tbody>
+ ${row('Price',s=>fmt(s.price))}${row('Change today',s=>pct(s.change),'change')}${row('Sector',s=>s.sector)}
+ ${row('Market cap',s=>'৳'+s.mcap.toLocaleString('en-IN')+' cr','mcap')}${row('P/E ratio',s=>s.pe.toFixed(1),'pe')}
+ ${row('Dividend yield',s=>s.div.toFixed(1)+'%','div')}${row('EPS',s=>fmt(s.eps))}${row('52-week range',s=>fmt(s.lo52,0)+' – '+fmt(s.hi52,0))}
+ <tr><td></td>${list.map(s=>`<td><a class="btn small" href="stock.html?s=${s.sym}">Trade ${s.sym}</a></td>`).join('')}</tr>
+ </tbody></table></div></div>`;$('#compareBox').scrollIntoView({behavior:'smooth'})};
+render();
+</script></body></html>

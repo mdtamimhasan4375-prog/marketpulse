@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About & Pricing — MarketPulse</title><meta name="description" content="MarketPulse helps Bangladesh investors track prices, learn with a practice portfolio and invest with confidence. Free and Pro plans.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section class="pagehead"><div class="wrap"><h1>About MarketPulse</h1><p>We built the terminal we wished existed when we bought our first shares: clear prices, honest maths and a safe place to practise.</p></div></section>
+<section class="section" style="padding-top:40px"><div class="wrap">
+<div class="grid2" style="align-items:center"><div>
+<h2>From a Narail tea stall to 1,84,000 investors</h2>
+<p>MarketPulse began in 2021 when our founders kept a paper notebook of prices because every terminal they tried was either cluttered, costly or built for another country. Today investors in all 64 districts open MarketPulse before the bell — teachers in Khulna, freelancers in Narail, bankers in Chattogram.</p>
+<p>Our rules are simple: numbers must line up, colour means direction and nothing else, and every beginner deserves a practice portfolio before real money is at stake.</p>
+<div class="stats" style="color:var(--ink)"><div><b>1,84,000+</b><span class="muted">registered investors</span></div>
+<div><b>64</b><span class="muted">districts reached</span></div><div><b>38</b><span class="muted">people on the team</span></div></div></div>
+<div><img src="images/team.jpg" alt="MarketPulse team planning around a table" style="width:100%;border-radius:20px;box-shadow:var(--shadow)"></div></div>
+
+<h2 id="pricing" style="margin-top:56px" class="center">Simple pricing</h2>
+<p class="muted center">Start free forever. Upgrade when the market becomes your habit.</p>
+<div class="grid3" style="margin-top:28px;align-items:stretch">
+<div class="card"><span class="badge">Starter</span><h3 style="font-size:34px;margin:12px 0 4px">৳0</h3><p class="muted">forever</p>
+<p>✓ Live-style prices for 24 companies<br>✓ Candlestick charts &amp; moving average<br>✓ Watchlist + 5 price alerts<br>✓ ৳10,00,000 practice portfolio<br>✓ Investor Academy lessons</p>
+<a class="btn ghost" href="signup.html" style="width:100%;text-align:center">Start free</a></div>
+<div class="card" style="border:2px solid var(--cyan);box-shadow:var(--shadow)"><span class="badge upb">Most popular</span>
+<h3 style="font-size:34px;margin:12px 0 4px">৳499<span style="font-size:16px" class="muted">/month</span></h3><p class="muted">MarketPulse Pro</p>
+<p>✓ Everything in Starter<br>✓ Unlimited alerts &amp; saved screens<br>✓ Side-by-side comparison exports<br>✓ 8 AM Market Brief, personalised<br>✓ Priority support in Bangla &amp; English</p>
+<button class="btn" id="proBtn" style="width:100%">Upgrade to Pro</button></div>
+<div class="card"><span class="badge">Teams</span><h3 style="font-size:34px;margin:12px 0 4px">৳1,999<span style="font-size:16px" class="muted">/month</span></h3><p class="muted">for clubs &amp; classrooms</p>
+<p>✓ Everything in Pro for 10 seats<br>✓ Shared watchlists &amp; leaderboards<br>✓ Classroom practice portfolios<br>✓ Monthly market workshop<br>✓ Dedicated account manager</p>
+<a class="btn ghost" href="contact.html" style="width:100%;text-align:center">Talk to us</a></div></div>
+<p class="muted center" id="planNote" style="margin-top:16px"></p>
+
+<div class="grid3" style="margin-top:44px">
+<div class="card"><img class="top" src="images/terminal.jpg" alt="Market charts on a dark terminal"><h3>Built for the bell</h3><p class="muted">The overview loads the index strip, your chart and top movers in one glance — designed for the five minutes before 10 AM.</p></div>
+<div class="card"><img class="top" src="images/desk.jpg" alt="Investor desk with laptop and papers"><h3>Honest maths</h3><p class="muted">Commission, average cost and profit/loss are shown before you confirm — never discovered afterwards in a statement.</p></div>
+<div class="card"><img class="top" src="images/towers.jpg" alt="Glass office towers in the financial district"><h3>Dhaka based, nationwide</h3><p class="muted">Our newsroom and support team sit in Gulshan, answering in Bangla and English every trading day.</p></div>
+</div></div></section>
+<div id="siteFooter"></div><script src="app.js"></script><script>
+function planNote(){const d=myData();$('#planNote').innerHTML=d?'Your current plan: <b>'+d.plan+'</b>'+(d.plan==='Pro'?' — thank you for supporting MarketPulse 💚':''):'Log in to see your current plan.'}
+planNote();
+$('#proBtn').onclick=()=>{if(!requireLogin('about.html'))return;const d=myData();
+ if(d.plan==='Pro'){toast('You are already on MarketPulse Pro 💚');return}
+ const bg=modal(`<h2 style="margin-top:0">Upgrade to MarketPulse Pro</h2>
+ <div class="specs" style="grid-template-columns:1fr 1fr"><div>Plan<b>Pro — monthly</b></div><div>Price<b>৳499 / month</b></div>
+ <div>Starts<b>Today</b></div><div>Cancel<b>Any time, one tap</b></div></div>
+ <div class="field" style="margin-top:16px"><label>Pay with</label><select id="payMethod"><option>bKash</option><option>Nagad</option><option>Bank card</option></select></div>
+ <div class="field" style="margin-top:12px"><label>Mobile / card number</label><input id="payNum" inputmode="numeric" placeholder="01XXXXXXXXX"></div>
+ <p class="err" id="payErr"></p>
+ <button class="btn" id="payBtn" style="width:100%">Pay ৳499 &amp; activate Pro</button>`);
+ bg.querySelector('#payBtn').onclick=()=>{const num=bg.querySelector('#payNum').value.replace(/\D/g,'');
+  if(num.length<11){bg.querySelector('#payErr').textContent='Enter a valid 11-digit mobile number (or full card number).';return}
+  const dd=myData();dd.plan='Pro';saveData(dd);bg.remove();planNote();
+  toast('🎉 Welcome to MarketPulse Pro — unlimited alerts unlocked.')}};
+</script></body></html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MarketPulse — Live Stock Market Dashboard, Charts & Watchlist</title>
+<meta name="description" content="Track 24 listed companies with live-style prices, candlestick charts, a stock screener, watchlists, price alerts and a ৳10,00,000 practice portfolio on MarketPulse.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section class="hero"><div class="wrap">
+<span class="eyebrow">● Market open · Sun–Thu, 10:00 AM – 2:30 PM (Dhaka)</span>
+<h1>The market, at a <em>glance</em> — and in depth when you need it.</h1>
+<p class="lead">Live-style prices for 24 listed companies, candlestick charts with moving averages, a screener that thinks in P/E and dividend yield, and a practice portfolio with ৳10,00,000 virtual cash to learn the ropes safely.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px">
+<a class="btn" href="markets.html">Explore 24 stocks →</a>
+<a class="btn ghost" style="color:#fff;border-color:#38bdf8" href="signup.html">Start practice portfolio</a></div>
+<div class="stats"><div><b>1,84,000+</b><span>investors on MarketPulse</span></div>
+<div><b>৳1,412 cr</b><span>turnover yesterday</span></div>
+<div><b>24</b><span>companies tracked live</span></div>
+<div><b>4.8 ★</b><span>from 21,300 reviews</span></div></div>
+</div></section>
+<div class="wrap"><div class="idxstrip" id="idxStrip"></div></div>
+
+<section class="section"><div class="wrap">
+<div style="display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:14px">
+<div><h2 id="chartTitle">NovaTech Systems</h2><p class="muted" id="chartSub" style="margin:0"></p></div>
+<div class="tabs" id="rangeTabs"></div></div>
+<div class="card" style="margin-top:18px">
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+<label class="muted" style="font-weight:750">Company <select id="chartSym"></select></label>
+<label style="font-weight:650"><input type="checkbox" id="maToggle" checked> 7-period moving average</label>
+<span style="flex:1"></span><span id="chartPrice" class="mono" style="font-size:22px;font-weight:900"></span>
+<a class="btn small" id="chartTrade" href="stock.html?s=NVTC">Trade this stock →</a></div>
+<canvas class="chart" id="mainChart" width="1120" height="420" aria-label="Candlestick price chart"></canvas>
+<p class="muted" style="margin:10px 0 0;font-size:13.5px">Green candles closed higher than they opened, red candles closed lower. Bars below show traded volume; the amber line is the 7-period moving average.</p>
+</div></div></section>
+
+<section class="section" id="movers" style="padding-top:0"><div class="wrap">
+<h2>Top movers today</h2><p class="muted">The biggest gainers and fallers across the board — tap any company for its full chart and order ticket.</p>
+<div class="tabs" style="margin:16px 0"><button class="tab on" data-mv="gain">▲ Top gainers</button><button class="tab" data-mv="lose">▼ Top fallers</button><button class="tab" data-mv="vol">Most traded</button></div>
+<div class="tblwrap"><table class="tbl" id="moversTbl"></table></div>
+<p style="margin-top:18px"><a class="btn ghost" href="markets.html">Open the full screener →</a></p>
+</div></section>
+
+<section class="section" style="padding-top:0"><div class="wrap">
+<h2>Sector heatmap</h2><p class="muted">Average move by sector today. Greener is stronger — click a sector to screen only its companies.</p>
+<div class="heat" id="heat" style="margin-top:20px"></div></div></section>
+
+<section class="section" style="background:var(--surface);border-block:1px solid var(--border)"><div class="wrap grid2" style="align-items:center">
+<div><span class="badge">Practice portfolio</span><h2>Learn with ৳10,00,000 that can't hurt you</h2>
+<p>Every MarketPulse account starts with ৳10,00,000 in virtual cash. Place market and limit orders, set price alerts, watch your allocation donut rebalance — the exact habits of real investing, with zero taka at risk.</p>
+<p><b>✓</b> Market &amp; limit orders with 0.25% commission maths shown upfront<br>
+<b>✓</b> Holdings, average cost and profit/loss tracked automatically<br>
+<b>✓</b> Watchlists and price alerts that survive every reload</p>
+<a class="btn" href="signup.html">Open my free account</a></div>
+<div><img src="images/phone-trading.jpg" alt="Investor checking market charts on a phone" style="width:100%;border-radius:20px;box-shadow:var(--shadow)"></div>
+</div></section>
+
+<section class="section"><div class="wrap">
+<h2>Latest market news</h2><p class="muted">Earnings, orders and policy — the stories moving prices today.</p>
+<div class="grid3" id="newsGrid" style="margin-top:24px"></div>
+<p class="center" style="margin-top:26px"><a class="btn ghost" href="news.html">All market news →</a></p></div></section>
+
+<section class="section" style="padding-top:0"><div class="wrap">
+<h2 class="center">Investors who started here</h2><div class="grid3" style="margin-top:28px">
+<div class="card"><span style="color:var(--amber)">★★★★★</span><p>“The practice portfolio taught me limit orders before I risked real money. Three months later my real BO account feels easy.”</p><b>Tanvir Ahmed</b><div class="muted">Bank officer, Chattogram</div></div>
+<div class="card"><span style="color:var(--amber)">★★★★★</span><p>“I screen by dividend yield every Sunday night. The watchlist and alerts mean I never miss the price I planned for.”</p><b>Farhana Islam</b><div class="muted">School teacher, Khulna</div></div>
+<div class="card"><span style="color:var(--amber)">★★★★★</span><p>“Candlesticks finally make sense — the Learn lessons use the same charts as the live terminal, so practice transfers instantly.”</p><b>Rakibul Hasan</b><div class="muted">Freelancer, Narail</div></div>
+</div></div></section>
+
+<section class="section" style="padding-top:0"><div class="wrap"><div class="card center" style="background:linear-gradient(135deg,#082f3c,#065f46);color:#fff;border:0;padding:42px">
+<h2 style="color:#fff">Your first watchlist is one minute away</h2>
+<p style="color:#c9e8dc;max-width:560px;margin:0 auto 20px">Create a free account, star the companies you follow, and place your first practice trade before the closing bell.</p>
+<a class="btn amber" href="signup.html">Create free account</a></div></div></section>
+<div id="siteFooter"></div><script src="app.js"></script><script>
+$('#idxStrip').innerHTML=INDICES.map(([n,v,c])=>`<div class="idx"><small>${n.toUpperCase()}</small><b class="mono">${v.toLocaleString('en-IN',{minimumFractionDigits:2})}</b><span class="mono ${cls(c)}">${pct(c)}</span> <span class="muted">today</span></div>`).join('');
+let curSym='NVTC',curRange='1M';
+$('#chartSym').innerHTML=STOCKS.map(s=>`<option value="${s.sym}">${s.sym} — ${s.name}</option>`).join('');
+$('#rangeTabs').innerHTML=['1D','1W','1M','3M','1Y'].map(r=>`<button class="tab ${r===curRange?'on':''}" data-range="${r}">${r}</button>`).join('');
+function renderChart(){const s=bySym(curSym);$('#chartTitle').textContent=s.name+' ('+s.sym+')';
+ $('#chartSub').textContent=s.sector+' · Market cap ৳'+s.mcap.toLocaleString('en-IN')+' crore · P/E '+s.pe+' · Dividend yield '+s.div+'%';
+ $('#chartPrice').innerHTML=fmt(s.price)+' <span class="'+cls(s.change)+'" style="font-size:16px">'+pct(s.change)+'</span>';
+ $('#chartTrade').href='stock.html?s='+s.sym;drawCandles($('#mainChart'),s,curRange,$('#maToggle').checked)}
+$('#chartSym').onchange=e=>{curSym=e.target.value;renderChart()};
+$('#maToggle').onchange=renderChart;
+$$('#rangeTabs .tab').forEach(b=>b.onclick=()=>{curRange=b.dataset.range;$$('#rangeTabs .tab').forEach(x=>x.classList.toggle('on',x===b));renderChart()});
+document.addEventListener('themechange',renderChart);renderChart();
+function renderMovers(kind){let list=[...STOCKS];
+ if(kind==='gain')list.sort((a,b)=>b.change-a.change);else if(kind==='lose')list.sort((a,b)=>a.change-b.change);else list.sort((a,b)=>b.volume-a.volume);
+ $('#moversTbl').innerHTML=TBL_HEAD+'<tbody>'+list.slice(0,8).map(s=>stockRow(s)).join('')+'</tbody>'}
+$$('[data-mv]').forEach(b=>b.onclick=()=>{$$('[data-mv]').forEach(x=>x.classList.toggle('on',x===b));renderMovers(b.dataset.mv)});renderMovers('gain');
+const sectors=[...new Set(STOCKS.map(s=>s.sector))];
+$('#heat').innerHTML=sectors.map(sec=>{const list=STOCKS.filter(s=>s.sector===sec);const avg=list.reduce((a,s)=>a+s.change,0)/list.length;
+ const bg=avg>=1.5?'#047857':avg>=0?'#059669':avg>=-1?'#be123c':'#881337';
+ return `<a href="markets.html?sector=${encodeURIComponent(sec)}" style="background:${bg}">${sec}<small class="mono">${pct(avg)} avg · ${list.length} companies</small></a>`}).join('');
+$('#newsGrid').innerHTML=NEWS.slice(0,3).map(n=>`<article class="card"><img class="top" src="${n[3]}" alt="${n[1]}"><span class="badge">${n[0]}</span> <span class="muted" style="font-size:13px">${n[4]}</span><h3 style="margin:10px 0 6px">${n[1]}</h3><p class="muted">${n[2].slice(0,130)}…</p><a href="news.html">Read the story →</a></article>`).join('');
+</script></body></html>

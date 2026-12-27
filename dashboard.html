@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Portfolio — MarketPulse</title><meta name="description" content="Practice portfolio dashboard: net worth, holdings, profit and loss, orders, watchlist and price alerts on MarketPulse.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section class="pagehead"><div class="wrap"><h1 id="greet">Your portfolio</h1><p id="sub">Practice account · virtual funds · settles instantly</p></div></section>
+<section class="section" style="padding-top:34px"><div class="wrap" id="content"></div></section>
+<div id="siteFooter"></div><script src="app.js"></script><script>
+const sess=session();
+if(!sess){$('#content').innerHTML=`<div class="card center" style="max-width:560px;margin:20px auto;padding:42px">
+<img src="images/laptop-trading.jpg" alt="Laptop showing a trading chart" style="width:100%;border-radius:14px;margin-bottom:20px">
+<h2>Log in to see your portfolio</h2><p class="muted">Your practice portfolio starts with ৳10,00,000 virtual cash, a starter watchlist and two sample holdings to learn from.</p>
+<a class="btn" href="login.html?next=dashboard.html">Log in</a> <a class="btn ghost" href="signup.html">Create free account</a></div>`}
+else{
+ $('#greet').textContent='Assalamu alaikum, '+sess.name.split(' ')[0]+' 👋';
+ function render(){
+  const d=myData();
+  const holds=Object.entries(d.holdings).map(([sym,h])=>{const s=bySym(sym);const val=h.qty*s.price,cost=h.qty*h.avg;return{sym,h,s,val,pl:val-cost,plp:(s.price/h.avg-1)*100}});
+  const invested=holds.reduce((a,x)=>a+x.val,0),net=d.cash+invested,pl=holds.reduce((a,x)=>a+x.pl,0);
+  const dayPl=holds.reduce((a,x)=>a+x.val*x.s.change/(100+x.s.change),0);
+  $('#content').innerHTML=`
+  <div class="grid4">
+   <div class="card kpi"><span>NET WORTH</span><b class="mono">${fmt0(net)}</b><span class="${cls(net-1000000)}">${pct((net/1000000-1)*100)} since start</span></div>
+   <div class="card kpi"><span>VIRTUAL CASH</span><b class="mono">${fmt0(d.cash)}</b><span>buying power</span></div>
+   <div class="card kpi"><span>INVESTED</span><b class="mono">${fmt0(invested)}</b><span>${holds.length} holding${holds.length===1?'':'s'}</span></div>
+   <div class="card kpi"><span>UNREALISED P/L</span><b class="mono ${cls(pl)}">${pl>=0?'+':'−'}${fmt0(Math.abs(pl)).slice(0)}</b><span class="${cls(dayPl)}">${dayPl>=0?'+':'−'}${fmt0(Math.abs(dayPl))} today</span></div>
+  </div>
+  <div class="grid2" style="margin-top:24px;align-items:start">
+   <div class="card"><h2 style="font-size:24px">Allocation</h2>
+    <div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap"><canvas id="donut" width="220" height="220" aria-label="Portfolio allocation chart"></canvas>
+    <div id="legend" style="flex:1;min-width:180px"></div></div>
+    <p class="muted" style="font-size:13.5px">Plan: <b>${d.plan}</b> ${d.plan==='Free'?'· <a href="about.html#pricing">Upgrade to Pro</a> for advanced screens':''}</p></div>
+   <div class="card"><h2 style="font-size:24px">⭐ Watchlist (${d.watch.length})</h2>
+    ${d.watch.length?d.watch.map(sym=>{const s=bySym(sym);return `<p style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);padding-bottom:9px">
+     <span>${watchBtn(sym)} <a class="sym" href="stock.html?s=${sym}">${sym}</a> <span class="muted">${s.name}</span></span>
+     <span class="mono"><b>${fmt(s.price)}</b> <span class="${cls(s.change)}">${pct(s.change)}</span></span></p>`}).join('')
+    :'<p class="muted">Your watchlist is empty. <a href="markets.html">Star some companies →</a></p>'}
+    <h3 style="margin-top:22px">🔔 Price alerts (${d.alerts.length})</h3>
+    ${d.alerts.length?d.alerts.map(a=>{const s=bySym(a.sym);const hit=(a.dir==='above'&&s.price>=a.price)||(a.dir==='below'&&s.price<=a.price);
+     return `<p>${hit?'✅':'🔔'} <a class="sym" href="stock.html?s=${a.sym}">${a.sym}</a> ${a.dir} <b>${fmt(a.price)}</b> <span class="muted">(now ${fmt(s.price)})</span>
+     ${hit?'<span class="badge upb">Triggered</span>':'<span class="badge">Watching</span>'}
+     <button class="btn small ghost" data-delalert="${a.id}">Delete</button></p>`}).join('')
+    :'<p class="muted">No alerts yet — set one from any stock page.</p>'}
+   </div></div>
+  <h2 style="margin-top:38px">Holdings</h2>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>Company</th><th>Qty</th><th>Avg cost</th><th>Price</th><th>Value</th><th>P/L</th><th></th></tr></thead><tbody>
+  ${holds.length?holds.map(x=>`<tr><td><a class="sym" href="stock.html?s=${x.sym}">${x.sym}</a><span class="co">${x.s.name}</span></td>
+   <td class="mono">${x.h.qty}</td><td class="mono">${fmt(x.h.avg)}</td><td class="mono">${fmt(x.s.price)}</td><td class="mono"><b>${fmt0(x.val)}</b></td>
+   <td class="mono ${cls(x.pl)}">${x.pl>=0?'+':'−'}${fmt0(Math.abs(x.pl))} (${pct(x.plp)})</td>
+   <td><a class="btn small sell" href="stock.html?s=${x.sym}">Sell</a> <a class="btn small" href="stock.html?s=${x.sym}">Buy more</a></td></tr>`).join('')
+  :'<tr><td colspan="7" class="center muted" style="padding:30px">No holdings yet — your cash is waiting. <a href="markets.html">Find your first stock →</a></td></tr>'}
+  </tbody></table></div>
+  <h2 style="margin-top:38px">Orders (${d.orders.length})</h2>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>Reference</th><th>Company</th><th>Side</th><th>Type</th><th>Qty</th><th>Price</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody>
+  ${d.orders.length?d.orders.map(o=>`<tr><td class="mono">${o.ref}</td><td><a class="sym" href="stock.html?s=${o.sym}">${o.sym}</a></td>
+   <td class="${o.side==='buy'?'up':'down'}">${o.side.toUpperCase()}</td><td>${o.type}</td><td class="mono">${o.qty}</td><td class="mono">${fmt(o.price)}</td>
+   <td><span class="badge ${o.status==='Filled'?'upb':o.status==='Pending'?'':'downb'}">${o.status}</span></td><td>${o.date}</td>
+   <td>${o.status==='Pending'?`<button class="btn small ghost" data-cancel="${o.ref}">Cancel</button>`:''}</td></tr>`).join('')
+  :'<tr><td colspan="9" class="center muted" style="padding:30px">No orders yet. Place your first practice trade from any stock page.</td></tr>'}
+  </tbody></table></div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px">
+   <a class="btn" href="markets.html">Trade more stocks</a>
+   <button class="btn ghost" id="csvBtn">⬇ Export holdings CSV</button>
+   <button class="btn ghost" id="resetBtn">↺ Reset practice portfolio</button></div>`;
+  /* donut */
+  const parts=[...holds.map(x=>({label:x.sym,val:x.val})),{label:'Cash',val:d.cash}].filter(p=>p.val>0);
+  const colors=['#0891b2','#059669','#d97706','#7c3aed','#e11d48','#0ea5e9','#65a30d','#db2777','#94a3b8'];
+  const cv=$('#donut'),ctx=cv.getContext('2d');let start=-Math.PI/2;const total=parts.reduce((a,p)=>a+p.val,0)||1;
+  parts.forEach((p,i)=>{const ang=p.val/total*Math.PI*2;ctx.beginPath();ctx.moveTo(110,110);ctx.arc(110,110,104,start,start+ang);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();start+=ang});
+  ctx.beginPath();ctx.arc(110,110,58,0,Math.PI*2);ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--surface');ctx.fill();
+  ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--ink');ctx.font='bold 15px sans-serif';ctx.textAlign='center';
+  ctx.fillText(fmt0(net),110,106);ctx.font='12px sans-serif';ctx.fillText('net worth',110,126);
+  $('#legend').innerHTML=parts.map((p,i)=>`<p style="margin:6px 0"><span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:${colors[i%colors.length]}"></span>
+   <b>${p.label}</b> <span class="muted">${(p.val/total*100).toFixed(1)}% · ${fmt0(p.val)}</span></p>`).join('');
+  $$('[data-delalert]').forEach(b=>b.onclick=()=>{const dd=myData();dd.alerts=dd.alerts.filter(a=>a.id!=b.dataset.delalert);saveData(dd);render();toast('Alert deleted.')});
+  $$('[data-cancel]').forEach(b=>b.onclick=()=>{const dd=myData();const o=dd.orders.find(x=>x.ref===b.dataset.cancel);if(o)o.status='Cancelled';saveData(dd);render();toast('Order '+b.dataset.cancel+' cancelled.')});
+  $('#csvBtn').onclick=()=>{const rows=[['Symbol','Company','Qty','Avg cost','Price','Value','P/L'],...holds.map(x=>[x.sym,x.s.name,x.h.qty,x.h.avg.toFixed(2),x.s.price,x.val.toFixed(0),x.pl.toFixed(0)])];
+   const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');
+   a.href=URL.createObjectURL(blob);a.download='marketpulse-holdings.csv';a.click();toast('⬇ Holdings exported as CSV.')};
+  $('#resetBtn').onclick=()=>{if(!confirm('Reset your practice portfolio back to ৳10,00,000 virtual cash? Orders and holdings will be cleared.'))return;
+   const all=store.get('data',{});delete all[sess.email];store.set('data',all);myData();render();toast('↺ Portfolio reset — fresh ৳10,00,000 to practise with.')};
+ }
+ render();document.addEventListener('themechange',render);
+}
+</script></body></html>

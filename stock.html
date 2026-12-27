@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock Detail & Order Ticket — MarketPulse</title><meta name="description" content="Candlestick chart, key statistics, price alerts and a buy/sell order ticket for every MarketPulse listed company.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section class="pagehead"><div class="wrap"><p style="margin:0 0 6px"><a href="markets.html" style="color:#a5f3fc">← All stocks</a></p>
+<h1 id="title">Loading…</h1><p id="subtitle"></p>
+<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:16px">
+<span class="mono" id="bigPrice" style="font-size:40px;font-weight:900"></span><span class="mono" id="bigChange" style="font-size:19px"></span>
+<span id="watchSlot"></span></div></div></section>
+<section class="section" style="padding-top:34px"><div class="wrap">
+<div class="grid2" style="grid-template-columns:1.9fr 1fr;align-items:start" id="mainGrid">
+<div>
+<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center">
+<div class="tabs" id="rangeTabs"></div>
+<label style="font-weight:650"><input type="checkbox" id="maToggle" checked> Moving average</label></div>
+<canvas class="chart" id="chart" width="860" height="400" style="margin-top:14px" aria-label="Candlestick chart"></canvas></div>
+<div class="card" style="margin-top:22px"><h2 style="font-size:24px">Key statistics</h2><div class="specs" id="specs" style="margin-top:16px"></div>
+<h3 style="margin:24px 0 6px">About the company</h3><p class="muted" id="about"></p>
+<div class="bar" title="52-week range"><i id="rangeBar"></i></div>
+<p class="muted" id="rangeText" style="font-size:13.5px"></p></div>
+<div class="card" style="margin-top:22px"><h2 style="font-size:24px">Price alert</h2>
+<p class="muted">Get a dashboard alert when this stock crosses your target. Alerts are saved to your account.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><select id="alertDir"><option value="above">Rises above</option><option value="below">Falls below</option></select>
+<input type="number" id="alertPrice" min="1" step="0.5" style="width:150px"><button class="btn" id="alertBtn">Set alert 🔔</button></div>
+<div id="myAlerts" style="margin-top:14px"></div></div>
+</div>
+<div class="card" id="ticket"><h2 style="font-size:24px;margin-bottom:14px">Order ticket</h2>
+<div class="seg"><button id="buyTab" class="onbuy">BUY</button><button id="sellTab">SELL</button></div>
+<div class="field" style="margin-top:16px"><label>Order type</label>
+<select id="ordType"><option value="market">Market — execute at current price</option><option value="limit">Limit — only at my price or better</option></select></div>
+<div class="field" id="limitField" style="margin-top:12px;display:none"><label>Limit price (৳)</label><input type="number" id="limitPrice" min="1" step="0.1"></div>
+<div class="field" style="margin-top:12px"><label>Quantity (shares)</label>
+<div class="qtyrow"><button class="stepper" id="qMinus" aria-label="Fewer shares">−</button>
+<input type="number" id="qty" value="100" min="1" step="10"><button class="stepper" id="qPlus" aria-label="More shares">+</button></div></div>
+<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap" id="quickQty"></div>
+<div class="specs" style="grid-template-columns:1fr 1fr;margin-top:18px">
+<div>Estimated value<b id="estVal">—</b></div><div>Commission (0.25%)<b id="estFee">—</b></div>
+<div id="powerLabel">Buying power<b id="power">—</b></div><div>You hold<b id="holding">—</b></div></div>
+<p class="err" id="ordErr"></p>
+<button class="btn buy" id="placeBtn" style="width:100%;padding:15px;font-size:17px">Review buy order</button>
+<p class="muted" style="font-size:13px;margin-top:12px">Practice portfolio — orders use virtual funds, settle instantly in your dashboard, and never touch real money. New here? <a href="learn.html">Learn order types first</a>.</p>
+</div></div>
+<h2 style="margin-top:44px">More in <span id="sectorName"></span></h2>
+<div class="tblwrap"><table class="tbl" id="peers"></table></div>
+</div></section>
+<style>@media(max-width:900px){#mainGrid{grid-template-columns:1fr!important}}</style>
+<div id="siteFooter"></div><script src="app.js"></script><script>
+const sym=(new URLSearchParams(location.search).get('s')||'NVTC').toUpperCase();
+const s=bySym(sym)||STOCKS[0];
+document.title=s.sym+' '+s.name+' — MarketPulse';
+$('#title').textContent=s.name+' ('+s.sym+')';
+$('#subtitle').textContent=s.sector+' · '+s.about;
+$('#bigPrice').textContent=fmt(s.price);
+$('#bigChange').innerHTML='<span class="'+cls(s.change)+'">'+pct(s.change)+' today</span>';
+$('#watchSlot').innerHTML=watchBtn(s.sym);
+$('#about').textContent=s.about+' MarketPulse tracks '+s.sym+' with live-style pricing, full order-book practice trading and earnings coverage in the news feed.';
+$('#specs').innerHTML=[['Open',fmt(s.open)],['Day high',fmt(s.high)],['Day low',fmt(s.low)],['Prev close',fmt(s.open)],
+['Volume',(s.volume/100000).toFixed(1)+' lakh'],['Market cap','৳'+s.mcap.toLocaleString('en-IN')+' cr'],
+['P/E ratio',s.pe.toFixed(1)],['EPS',fmt(s.eps)],['Dividend yield',s.div.toFixed(1)+'%'],
+['52-week high',fmt(s.hi52)],['52-week low',fmt(s.lo52)],['Sector',s.sector]]
+.map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('');
+const pos=Math.round((s.price-s.lo52)/(s.hi52-s.lo52)*100);
+$('#rangeBar').style.width=pos+'%';
+$('#rangeText').textContent='Trading at '+pos+'% of its 52-week range ('+fmt(s.lo52,0)+' – '+fmt(s.hi52,0)+').';
+let range='1M';
+$('#rangeTabs').innerHTML=['1D','1W','1M','3M','1Y'].map(r=>`<button class="tab ${r===range?'on':''}" data-r="${r}">${r}</button>`).join('');
+function draw(){drawCandles($('#chart'),s,range,$('#maToggle').checked)}
+$$('#rangeTabs .tab').forEach(b=>b.onclick=()=>{range=b.dataset.r;$$('#rangeTabs .tab').forEach(x=>x.classList.toggle('on',x===b));draw()});
+$('#maToggle').onchange=draw;document.addEventListener('themechange',draw);draw();
+$('#peers').innerHTML=TBL_HEAD+'<tbody>'+STOCKS.filter(x=>x.sector===s.sector&&x.sym!==s.sym).map(x=>stockRow(x)).join('')+'</tbody>';
+$('#sectorName').textContent=s.sector;
+/* order ticket */
+let side='buy';
+$('#limitPrice').value=(s.price*0.98).toFixed(2);$('#alertPrice').value=(s.price*1.05).toFixed(2);
+$('#quickQty').innerHTML=[50,100,250,500].map(n=>`<button class="tab" data-q="${n}">${n} shares</button>`).join('');
+$$('#quickQty .tab').forEach(b=>b.onclick=()=>{$('#qty').value=b.dataset.q;estimate()});
+function setSide(v){side=v;$('#buyTab').className=v==='buy'?'onbuy':'';$('#sellTab').className=v==='sell'?'onsell':'';estimate()}
+$('#buyTab').onclick=()=>setSide('buy');$('#sellTab').onclick=()=>setSide('sell');
+$('#ordType').onchange=()=>{$('#limitField').style.display=$('#ordType').value==='limit'?'flex':'none';estimate()};
+$('#qMinus').onclick=()=>{$('#qty').value=Math.max(1,(+$('#qty').value||0)-10);estimate()};
+$('#qPlus').onclick=()=>{$('#qty').value=(+$('#qty').value||0)+10;estimate()};
+['qty','limitPrice'].forEach(id=>$('#'+id).addEventListener('input',estimate));
+function unitPrice(){return $('#ordType').value==='limit'?Math.max(0,+$('#limitPrice').value||0):s.price}
+function estimate(){const qty=Math.max(0,Math.floor(+$('#qty').value||0)),val=qty*unitPrice(),fee=val*0.0025;
+ $('#estVal').textContent=fmt0(val);$('#estFee').textContent=fmt0(fee);
+ const d=myData();
+ $('#power').textContent=d?fmt0(d.cash):'Log in to see';
+ $('#holding').textContent=d&&d.holdings[s.sym]?d.holdings[s.sym].qty+' shares @ '+fmt(d.holdings[s.sym].avg):'0 shares';
+ const btn=$('#placeBtn');btn.className='btn '+(side==='buy'?'buy':'sell');btn.style.width='100%';btn.style.padding='15px';btn.style.fontSize='17px';
+ btn.textContent='Review '+side+' order — '+qty+' × '+s.sym;$('#ordErr').textContent=''}
+estimate();
+$('#placeBtn').onclick=()=>{
+ if(!requireLogin('stock.html?s='+s.sym))return;
+ const qty=Math.floor(+$('#qty').value||0),type=$('#ordType').value,unit=unitPrice(),val=qty*unit,fee=val*0.0025,d=myData();
+ if(qty<1){$('#ordErr').textContent='Enter at least 1 share.';return}
+ if(type==='limit'&&unit<=0){$('#ordErr').textContent='Enter a valid limit price.';return}
+ if(side==='buy'&&val+fee>d.cash){$('#ordErr').textContent='Not enough buying power: this needs '+fmt0(val+fee)+' but you have '+fmt0(d.cash)+'. Reduce the quantity.';return}
+ const held=d.holdings[s.sym]?d.holdings[s.sym].qty:0;
+ if(side==='sell'&&qty>held){$('#ordErr').textContent='You hold '+held+' shares of '+s.sym+' — you cannot sell '+qty+'.';return}
+ const willFill=type==='market'||(side==='buy'?unit>=s.price:unit<=s.price);
+ const bg=modal(`<h2 style="margin-top:0">Confirm ${side} order</h2>
+ <div class="specs" style="grid-template-columns:1fr 1fr">
+ <div>Company<b>${s.sym} — ${s.name}</b></div><div>Side / type<b>${side.toUpperCase()} · ${type}</b></div>
+ <div>Quantity<b>${qty} shares</b></div><div>Price<b>${fmt(type==='market'?s.price:unit)}</b></div>
+ <div>Value<b>${fmt0(val)}</b></div><div>Commission (0.25%)<b>${fmt0(fee)}</b></div></div>
+ <p class="muted">${willFill?'This order will execute immediately in your practice portfolio.':'Your limit price is away from the market, so this order will stay <b>pending</b> in your dashboard until the price reaches it — you can cancel it any time.'}</p>
+ <div style="display:flex;gap:10px"><button class="btn ${side==='buy'?'buy':'sell'}" id="confirmBtn" style="flex:1">Confirm ${side}</button>
+ <button class="btn ghost" onclick="this.closest('.modalbg').remove()">Back</button></div>`);
+ bg.querySelector('#confirmBtn').onclick=()=>{
+  const ref='MP'+Date.now().toString().slice(-8);
+  const order={ref,sym:s.sym,side,type,qty,price:type==='market'?s.price:unit,fee:Math.round(fee),status:willFill?'Filled':'Pending',date:new Date().toISOString().slice(0,10)};
+  if(willFill){const px=s.price,v=qty*px,f=v*0.0025;order.price=px;order.fee=Math.round(f);
+   if(side==='buy'){d.cash-=v+f;const h=d.holdings[s.sym]||{qty:0,avg:0};h.avg=(h.avg*h.qty+px*qty)/(h.qty+qty);h.qty+=qty;d.holdings[s.sym]=h}
+   else{d.cash+=v-f;const h=d.holdings[s.sym];h.qty-=qty;if(h.qty<=0)delete d.holdings[s.sym]}}
+  d.orders.unshift(order);saveData(d);bg.remove();estimate();
+  toast((willFill?'✅ Order filled':'🕐 Limit order placed')+' — '+side.toUpperCase()+' '+qty+' × '+s.sym+' · Ref '+ref);
+  setTimeout(()=>{if(confirm('Order '+ref+' recorded. Open your portfolio dashboard?'))location.href='dashboard.html'},500)};
+};
+/* alerts */
+function renderAlerts(){const d=myData();const box=$('#myAlerts');
+ if(!d){box.innerHTML='<p class="muted">Log in to see your alerts for '+s.sym+'.</p>';return}
+ const mine=d.alerts.filter(a=>a.sym===s.sym);
+ box.innerHTML=mine.length?mine.map(a=>`<p>🔔 ${a.sym} ${a.dir} <b>${fmt(a.price)}</b> — currently ${fmt(s.price)} ${((a.dir==='above'&&s.price>=a.price)||(a.dir==='below'&&s.price<=a.price))?'<span class="badge upb">Triggered ✓</span>':'<span class="badge">Watching</span>'} <button class="btn small ghost" data-delalert="${a.id}">Delete</button></p>`).join('')
+ :'<p class="muted">No alerts for '+s.sym+' yet.</p>';
+ $$('[data-delalert]').forEach(b=>b.onclick=()=>{const dd=myData();dd.alerts=dd.alerts.filter(a=>a.id!=b.dataset.delalert);saveData(dd);renderAlerts();toast('Alert deleted.')})}
+$('#alertBtn').onclick=()=>{if(!requireLogin('stock.html?s='+s.sym))return;const p=+$('#alertPrice').value;
+ if(!p||p<=0){toast('Enter a valid alert price.');return}
+ const d=myData();d.alerts.unshift({id:Date.now(),sym:s.sym,dir:$('#alertDir').value,price:p});saveData(d);renderAlerts();
+ toast('🔔 Alert set: '+s.sym+' '+$('#alertDir').value+' '+fmt(p))};
+renderAlerts();
+</script></body></html>

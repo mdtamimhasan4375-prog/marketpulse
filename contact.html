@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact — MarketPulse</title><meta name="description" content="Contact the MarketPulse support team in Dhaka by phone, email or message.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section class="pagehead"><div class="wrap"><h1>Contact us</h1><p>Real humans in Gulshan, Dhaka — in Bangla or English, every trading day.</p></div></section>
+<section class="section" style="padding-top:38px"><div class="wrap grid2" style="align-items:start">
+<div>
+<div class="card"><h2 style="font-size:24px">Talk to the desk</h2>
+<p>📞 <a href="tel:+8809612000000"><b>+880 9612-000000</b></a> (Sun–Thu, 9 AM – 6 PM)<br>
+✉️ <a href="mailto:support@marketpulse.example"><b>support@marketpulse.example</b></a><br>
+📍 Level 8, Gulshan Avenue, Dhaka 1212</p>
+<img src="images/towers.jpg" alt="Office towers in Gulshan, Dhaka" style="width:100%;height:210px;object-fit:cover;border-radius:13px;margin-top:8px"></div>
+<div class="card" style="margin-top:22px"><h3>Before you write</h3>
+<p class="muted">Order and alert questions are answered fastest with your order reference (it starts with MP) from the dashboard. Password help lives on the <a href="forgot.html">reset page</a>.</p></div>
+</div>
+<form class="card" id="contactForm"><h2 style="font-size:24px">Send a message</h2>
+<div class="field"><label>Your name</label><input id="cName" required placeholder="Full name"></div>
+<div class="field" style="margin-top:12px"><label>Email</label><input id="cEmail" type="email" required placeholder="you@example.com"></div>
+<div class="field" style="margin-top:12px"><label>Topic</label><select id="cTopic"><option>Account &amp; login</option><option>Practice portfolio</option><option>Alerts &amp; watchlist</option><option>Pro subscription</option><option>News correction</option><option>Something else</option></select></div>
+<div class="field" style="margin-top:12px"><label>Message</label><textarea id="cMsg" rows="5" required placeholder="How can we help?"></textarea></div>
+<p class="err" id="cErr"></p><button class="btn" style="width:100%">Send message</button>
+<p class="muted" id="cOk" style="font-size:14px"></p></form>
+</div></section>
+<div id="siteFooter"></div><script src="app.js"></script><script>$('#contactForm').onsubmit=e=>{e.preventDefault();
+const name=$('#cName').value.trim(),email=$('#cEmail').value.trim(),msg=$('#cMsg').value.trim();
+if(name.length<2||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||msg.length<10){$('#cErr').textContent='Please add your name, a valid email and a message of at least 10 characters.';return}
+$('#cErr').textContent='';const ref='SUP'+Date.now().toString().slice(-6);
+const list=store.get('support',[]);list.push({ref,name,email,topic:$('#cTopic').value,msg});store.set('support',list);
+$('#cOk').innerHTML='✅ Message received — reference <b>'+ref+'</b>. We reply within one trading day.';
+toast('✉️ Message sent · '+ref);e.target.reset()};</script></body></html>

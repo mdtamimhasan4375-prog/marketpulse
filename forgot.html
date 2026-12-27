@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reset Password — MarketPulse</title><meta name="description" content="Reset your MarketPulse account password securely in your browser.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section class="section" style="padding-top:20px"><div class="wrap"><form class="card authbox" id="form">
+<div class="center"><span style="font-size:42px">🔑</span><h1 style="font-size:30px;margin:8px 0 4px">Reset password</h1>
+<p class="muted">Enter your account email and choose a new password. Your portfolio, watchlist and alerts stay exactly as they were.</p></div>
+<div class="field"><label>Account email</label><input id="email" type="email" required placeholder="you@example.com"></div>
+<div class="field" style="margin-top:12px"><label>New password (8+ characters)</label><input id="pw" type="password" required minlength="8" autocomplete="new-password"></div>
+<div class="field" style="margin-top:12px"><label>Confirm new password</label><input id="pw2" type="password" required autocomplete="new-password"></div>
+<p class="err" id="err"></p><button class="btn" style="width:100%;padding:14px">Set new password</button>
+<p class="muted center" style="font-size:14px">Remembered it? <a href="login.html">Back to log in</a></p>
+</form></div></section>
+<div id="siteFooter"></div><script src="app.js"></script><script>$('#form').onsubmit=async e=>{e.preventDefault();
+const email=$('#email').value.trim().toLowerCase(),pw=$('#pw').value,all=users();
+if(!all[email]){$('#err').textContent='No account found for this email.';return}
+if(pw.length<8){$('#err').textContent='Password must be at least 8 characters.';return}
+if(pw!==$('#pw2').value){$('#err').textContent='Passwords do not match.';return}
+const salt=Math.random().toString(36).slice(2,10);
+all[email].salt=salt;all[email].hash=await hashPw(pw,salt);store.set('users',all);
+toast('🔑 Password updated — log in with your new password.');
+setTimeout(()=>location.href='login.html',800)};</script></body></html>

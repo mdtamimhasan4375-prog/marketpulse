@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Account — MarketPulse</title><meta name="description" content="Create a free MarketPulse account with a ৳10,00,000 practice portfolio, watchlist and price alerts.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section class="section" style="padding-top:20px"><div class="wrap"><form class="card authbox" id="form">
+<div class="center"><span style="font-size:42px">📈</span><h1 style="font-size:30px;margin:8px 0 4px">Open your account</h1>
+<p class="muted">Free forever · ৳10,00,000 practice cash included</p></div>
+<div class="field"><label>Full name</label><input id="name" required placeholder="e.g. Tamim Hasan" autocomplete="name"></div>
+<div class="field" style="margin-top:12px"><label>Email</label><input id="email" type="email" required placeholder="you@example.com" autocomplete="email"></div>
+<div class="field" style="margin-top:12px"><label>Password (8+ characters)</label><input id="pw" type="password" required minlength="8" autocomplete="new-password"></div>
+<div class="field" style="margin-top:12px"><label>Confirm password</label><input id="pw2" type="password" required autocomplete="new-password"></div>
+<label style="display:block;margin-top:14px;font-size:14px"><input type="checkbox" id="agree"> I understand the practice portfolio uses virtual funds and investing involves risk.</label>
+<p class="err" id="err"></p><button class="btn" style="width:100%;padding:14px">Create free account</button>
+<p class="muted center" style="font-size:14px">Already registered? <a href="login.html">Log in</a></p>
+<p class="muted" style="font-size:12.5px">Your password is hashed with a salt and kept only in this browser — never sent anywhere, never stored in plain text.</p>
+</form></div></section>
+<div id="siteFooter"></div><script src="app.js"></script><script>$('#form').onsubmit=async e=>{e.preventDefault();
+const name=$('#name').value.trim(),email=$('#email').value.trim().toLowerCase(),pw=$('#pw').value;
+if(name.length<2){$('#err').textContent='Please enter your full name.';return}
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('#err').textContent='Enter a valid email address.';return}
+if(pw.length<8){$('#err').textContent='Password must be at least 8 characters.';return}
+if(pw!==$('#pw2').value){$('#err').textContent='Passwords do not match.';return}
+if(!$('#agree').checked){$('#err').textContent='Please tick the risk acknowledgement to continue.';return}
+const all=users();if(all[email]){$('#err').textContent='An account with this email already exists — log in instead.';return}
+const salt=Math.random().toString(36).slice(2,10);
+all[email]={name,salt,hash:await hashPw(pw,salt),joined:new Date().toISOString().slice(0,10)};
+store.set('users',all);store.set('session',{name,email});myData();
+toast('🎉 Welcome to MarketPulse, '+name.split(' ')[0]+' — ৳10,00,000 practice cash is ready.');
+setTimeout(()=>location.href='dashboard.html',800)};</script></body></html>
